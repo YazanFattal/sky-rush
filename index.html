@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0646aa">
+<meta name="description" content="Jump from 40,000 metres above the Azure Isles. Thread the rings, open your parachute and stick the landing.">
+<title>Sky Rush · Azure Isles</title>
+<link rel="preload" href="jump.png" as="image">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="badge.svg">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 3H18V8C18 12 16 15 12 15S6 12 6 8ZM6 5H2V7Q2 12 8 12M18 5H22V7Q22 12 16 12M12 15V20M7 21H17M10 19H14"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></symbol>
+<symbol id="i-small" viewBox="0 0 24 24"><path d="M9 4V9H4M15 4V9H20M15 20V15H20M9 20V15H4"/></symbol>
+<symbol id="i-audio" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9H7L12 5V19L7 15H3Z"/><path d="M15.5 9Q18.5 12 15.5 15M18.5 5.5Q25 12 18.5 18.5"/></symbol>
+<symbol id="i-muted" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9H7L12 5V19L7 15H3Z"/><path d="M16 9L22 15M16 15L22 9"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M9 6H15C19 5 20 7 21 11L22 16Q22.3 21 18 18L15 15H9L6 18Q1.5 21 2 16L3 11Q4 5 9 6Z"/><path d="M6 10.7H10M8 8.7V12.7M15 11.6H15.2M17.5 9.5H17.7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5V20.5L20 12Z" fill="currentColor" stroke-width="3.5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4.3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22S4 14 4 9A8 8 0 0 1 20 9C20 14 12 22 12 22Z"/><circle cx="12" cy="9" r="2.6"/></symbol>
+<symbol id="i-alt" viewBox="0 0 24 24"><path d="M2 19L10 5 14.5 13 17.5 9 23 19ZM7 11L10 12.5 13 11"/></symbol>
+<symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.6"/></symbol>
+<symbol id="i-chute" viewBox="0 0 24 24"><path d="M2 11A10 9 0 0 1 22 11Q20 9.5 17 11Q12 9.5 7 11Q4 9.5 2 11L11 21H13L22 11M7 11Q8 2 12 2T17 11M7 11L11 21M17 11L13 21"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1V7M12 17V23M1 12H7M17 12H23"/><circle cx="12" cy="12" r="1.5"/></symbol>
+</defs>
+</svg>
+<main id="game" data-mode="home">
+<canvas id="sky" aria-label="Skydiving course over the Azure Isles"></canvas>
+<section id="home" aria-label="Main menu">
+ <div class="art"></div><div class="shade"></div>
+ <div class="best"><svg><use href="#i-cup"/></svg><div><span>Best score</span><strong id="best">0</strong></div></div>
+ <div class="menu">
+  <h1 aria-label="Sky Rush">
+  <svg class="logo" viewBox="0 0 560 335" role="img" aria-label="Sky Rush">
+    <defs>
+      <linearGradient id="ice" x1="0" y1="0" x2="0.08" y2="1"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#c5eaff"/></linearGradient>
+      <linearGradient id="sun" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#fffa68"/><stop offset=".46" stop-color="#ffdf24"/><stop offset="1" stop-color="#ffad00"/></linearGradient>
+      <path id="S" d="M114 0H25Q2 0 2 24V52Q2 68 20 72L73 83V100H1V133H90Q115 133 115 108V78Q115 62 96 58L43 47V33H114Z"/>
+      <g id="letters" stroke-linejoin="round" fill-rule="evenodd">
+       <g fill="url(#ice)">
+        <path d="M-21 7H101L100 35H20ZM13 51H100L99 75H46ZM46 91H99V112H74Z"/>
+        <use href="#S" x="112"/>
+        <path d="M236 0H279V49L320 0H370L313 64 371 133H317L279 84V133H236Z"/>
+        <path d="M362 0H408L433 49 458 0H506L454 87V133H411V87Z"/>
+       </g>
+       <g fill="url(#sun)" transform="translate(0 142)">
+        <path d="M0 0H91Q116 0 116 25V55Q116 77 94 79L124 133H76L49 84H43V133H0ZM43 32V56H68Q76 56 76 48V39Q76 32 68 32Z"/>
+        <path d="M125 0H168V91Q168 98 175 98H194Q202 98 202 91V0H245V104Q245 133 216 133H154Q125 133 125 104Z"/>
+        <use href="#S" x="254"/>
+        <path d="M378 0H421V48H455V0H498V133H455V84H421V133H378Z"/>
+       </g>
+      </g>
+    </defs>
+    <g transform="translate(76 18) skewX(-13) scale(.935 1)">
+      <use href="#letters" y="16" stroke="#04173f" stroke-width="21"/>
+      <use href="#letters" y="7" stroke="#07306d" stroke-width="19"/>
+      <use href="#letters" stroke="#061d51" stroke-width="15"/>
+      <use href="#letters"/>
+      <path d="M0 143H91M126 143H168M202 143H245M278 143H368M379 143H421M455 143H498" stroke="#fffba6" stroke-width="3"/>
+    </g>
+  </svg>
+  </h1>
+  <div class="actions">
+   <button id="jump" class="primary"><svg><use href="#i-play"/></svg>Jump</button>
+   <button id="help" class="soft"><svg><use href="#i-help"/></svg>How to play</button>
+  </div>
+ </div>
+ <div class="place"><svg><use href="#i-pin"/></svg>Azure Isles<i></i><svg><use href="#i-alt"/></svg>40,000 m</div>
+</section>
+<div class="tools">
+ <button class="round" id="sound" aria-label="Mute sound" title="Mute sound"><svg><use href="#i-audio"/></svg></button>
+ <button class="round" id="fullscreen" aria-label="Full screen" title="Full screen"><svg><use href="#i-full"/></svg></button>
+ <button class="round" id="pause" aria-label="Pause" title="Pause (Esc)" hidden><svg><use href="#i-pause"/></svg></button>
+</div>
+<section id="hud" hidden>
+ <div class="scoreblock"><div><svg><use href="#i-ring"/></svg><span id="rings">0 / 20</span></div><b id="score">0</b> <span id="combo"></span></div>
+ <div class="altitude"><div id="phase">Freefall</div><strong id="alt">40,000</strong> m<div class="track"><span></span></div></div>
+ <div id="notice"></div>
+ <div id="hint"></div>
+ <button id="deploy" class="primary" hidden><svg><use href="#i-chute"/></svg>Open chute</button>
+</section>
+<div class="overlay" id="overlay" hidden>
+ <section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+ <button id="close" class="round" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+ <div class="overline" id="overline"></div>
+ <h2 id="heading"></h2>
+ <div id="instructions" hidden>
+  <div><svg><use href="#i-help"/></svg><p><strong>Steer your dive</strong>Use WASD, the arrow keys or your mouse. On a touchscreen, drag anywhere to steer.</p></div>
+  <div><svg><use href="#i-ring"/></svg><p><strong>Fly through the gold rings</strong>Line up your backpack with the centre for extra points. Chain hits for up to 5× the score.</p></div>
+  <div><svg><use href="#i-chute"/></svg><p><strong>Open your parachute</strong>When prompted, tap Open chute or press Space for 500 points. A reserve opens if you miss it.</p></div>
+  <div><svg><use href="#i-target"/></svg><p><strong>Stick the landing</strong>Steer against the wind. Place the marker under your boots on the bullseye for up to 1,000 points.</p></div>
+ </div>
+ <div id="results" hidden></div>
+ <button class="primary" id="action"></button>
+ <button class="soft" id="retry" hidden>Restart jump</button>
+ <button class="soft" id="back">Main menu</button>
+ </section>
+</div>
+</main>
+<script src="diver.js"></script>
+<script src="sky.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
