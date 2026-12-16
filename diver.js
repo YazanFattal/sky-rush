@@ -4,8 +4,10 @@ function drawDiver(g,x,y){
   const t=g.t,bank=g.bank,pitch=g.pitch;
   const landing=clamp(g.touchdown*1.6),open=g.canopy,ch=open*open*(3-2*open);
   const dive=1-ch,flutter=reduce?0:Math.sin(t*5.2);
-  const zoom=1+(reduce?0:1)*.92*Math.pow(1-clamp(t/1.35),3);
-  const scale=u/825*zoom*(1-.36*ch);
+  const npc=!!g.suit,boost=g.nitro>0;
+  const zoom=1+(reduce||g.race||npc?0:.92)*Math.pow(1-clamp(t/1.35),3);
+  const scale=u/825*zoom*(1-.36*ch)*(g.size||1);
+  const paint=g.suit||['#a34a08','#f79505','#ffca11','#fff277','#ffaf07'];
   const ink='#071838',dark='#132d55',white='#fffcf2';
   const roll=bank*.58*dive,p=-.33*dive+pitch*.28*dive;
   const zRot=bank*.43*dive+bank*.115*ch;
@@ -24,16 +26,16 @@ function drawDiver(g,x,y){
     c.save();c.translate(from[0],from[1]);const len=Math.hypot(to[0]-from[0],to[1]-from[1]);
     c.rotate(Math.atan2(to[1]-from[1],to[0]-from[0])-Math.PI/2);
     const a=r1*from[2],b=r2*to[2];
-    let gradient=suit?grad(-a,0,a,0,'#a34a08','#f79505','#ffca11','#fff277','#ffaf07'):grad(-a,0,a,0,ink,'#142d54','#274783','#325ea0',ink);
+    let gradient=suit?grad(-a,0,a,0,...paint):grad(-a,0,a,0,ink,'#142d54','#274783','#325ea0',ink);
     c.beginPath();c.arc(0,0,a,Math.PI,TAU);c.lineTo(b,len);c.arc(0,len,b,0,Math.PI);c.closePath();
     c.fillStyle=gradient;c.fill();c.strokeStyle=ink;c.lineWidth=1.5;c.stroke();
     if(suit){
       const d=(a+b)/2;
       for(let j=0;j<3;j++){
         const f=.17+j*.27,h=len*f;
-        poly([[-d*.86,h],[-d*.19,h+2.7],[-d*.76,h+1.6]],'#ad480abc');
+        poly([[-d*.86,h],[-d*.19,h+2.7],[-d*.76,h+1.6]],npc?'#00142d77':'#ad480abc');
       }
-      poly([[a*.56,0],[b*.62,len*.78]],null,'#fff291ad',1.45);
+      poly([[a*.56,0],[b*.62,len*.78]],null,npc?'#ffffffaa':'#fff291ad',1.45);
     }
     c.restore();
   }
@@ -56,14 +58,27 @@ function drawDiver(g,x,y){
   const arms=[],legs=[];
   for(const s of [-1,1]){
     let flap=flutter*s*1.9;
-    const arm=[project(s*15,-18,0),project(s*(49-25*ch),-20-4*ch+flap,6+flap),
-      project(s*(77-50*ch),-39-5*ch+flap*1.9,12+flap)];
+    const tuck=boost?clamp(Math.min(g.nitro,TURBO-g.nitro)*6):0;
+    const arm=[project(s*15,-18,0),project(s*(49-25*ch-tuck*8),-20-4*ch+flap+20*tuck,6+flap),
+      project(s*(77-50*ch-21*tuck),-39-5*ch+flap*1.9+65*tuck,12+flap)];
     const leg=[project(s*9,18,0),project(s*(26-17*ch),44,1),project(s*(37-25*ch),49+ch*21+flap,27*dive+1)];
     arms.push(arm);legs.push(leg);
   }
   const dy=ch*scale*76;
   c.save();c.translate(x,y-dy);
   c.rotate(zRot);c.scale(scale,scale);
+  if(boost){
+    for(let i=0;i<2;i++){
+      const [x0,y0]=legs[i][2],s=i?1:-1;
+      c.save();c.translate(x0,y0);
+      const len=reduce?61:154+21*sn(t*25+s);
+      const flame=grad(0,0,0,len,'white','#80faff','#00afffbe','#0975ff00');
+      c.fillStyle=flame;
+      c.beginPath();c.moveTo(-11,0);c.lineTo(s*21,len);c.lineTo(11,0);c.closePath();c.fill();
+      poly([[-6,0],[s*7,len*.53],[6,0]],'#f1ffffeb');
+      c.restore();
+    }
+  }
   if(!reduce&&dive>.4){
     for(let side=0;side<2;side++){
       const sign=side?1:-1,[a,b]=arms[side][2];
@@ -73,8 +88,8 @@ function drawDiver(g,x,y){
         c.beginPath();c.moveTo(0,0);
         const bend=sign*(j?22:47)-bank*56;
         c.bezierCurveTo(sign*8,-5,bend*.58,48,bend+sign*2*flutter,len);
-        c.lineWidth=j?1.05:2.5;
-        c.strokeStyle=grad(0,0,0,len,'#ffffffee','#e3ffff88','#ffffff00');c.stroke();c.restore();
+        c.lineWidth=boost?4:j?1.05:2.5;
+        c.strokeStyle=grad(0,0,0,len,boost?'#9cffff':npc?g.color:'#ffffffee',boost?'#24dbffb0':'#e3ffff88','#ffffff00');c.stroke();c.restore();
       }
     }
   }
@@ -94,7 +109,7 @@ function drawDiver(g,x,y){
       const a=i/6-1,b=(i+1)/6-1;
       const X=146*a,B=146*b,ya=42*a*a,yb=42*b*b;
       const bright=[2,9].includes(i),gold=[5,6].includes(i);
-      const fabric=bright?grad(X,ya-62,X,ya-9,'#b7e6ff','white','#e2f5ff','#92b5e1'):gold?grad(X,ya-62,X,ya-9,'#ffb400','#fff87b','#ffcf06','#e47b00'):grad(X,ya-62,X,ya-9,'#c82215','#ff9143','#ff4924','#ae0f14');
+      const fabric=bright?grad(X,ya-62,X,ya-9,'#b7e6ff','white','#e2f5ff','#92b5e1'):npc?grad(X,ya-62,X,ya-9,paint[0],paint[3],paint[2],paint[0]):gold?grad(X,ya-62,X,ya-9,'#ffb400','#fff87b','#ffcf06','#e47b00'):grad(X,ya-62,X,ya-9,'#c82215','#ff9143','#ff4924','#ae0f14');
       c.beginPath();c.moveTo(X,ya-12);c.lineTo(X,ya-57);
       c.quadraticCurveTo(X+10,ya-72,B,yb-57);c.lineTo(B,yb-12);
       c.quadraticCurveTo(B-11,yb-24,X,ya-12);c.closePath();
@@ -121,11 +136,11 @@ function drawDiver(g,x,y){
   }
   c.save();
   c.scale(cs(roll),1);
-  path('M-14 -26Q-26 -21 -19 -8L-15 17Q-12 30 0 26Q12 30 16 17L20 -8Q26 -20 14 -26Z',grad(-18,1,18,0,'#ed8300','#ffb808','#ffdf21','#f37900'));
+  path('M-14 -26Q-26 -21 -19 -8L-15 17Q-12 30 0 26Q12 30 16 17L20 -8Q26 -20 14 -26Z',grad(-18,1,18,0,...paint));
   path('M-17 11L17 11L16 20L0 25L-16 20Z',dark);
   c.translate(7*sn(roll),0);
   path('M-18 7L-18 -16Q-18 -23 -9 -25L10 -25Q18 -23 18 -15L18 8Q18 19 10 20L-9 20Q-18 19 -18 7Z',grad(-16,-14,18,14,'#5478ad','#102b51','#04173a'),ink,2);
-  path('M-13 9L-13 -13Q-13 -19 -7 -19L7 -19Q13 -18 13 -13L13 9L7 15H-7Z',grad(0,-18,0,15,'#ff9b4b','#ff5221','#d32a15'));
+  path('M-13 9L-13 -13Q-13 -19 -7 -19L7 -19Q13 -18 13 -13L13 9L7 15H-7Z',npc?grad(0,-18,0,15,...paint):grad(0,-18,0,15,'#ff9b4b','#ff5221','#d32a15'));
   path('M-13 -11L0 -1L13 -11V-5L0 5L-13 -5Z',white,ink,1);
   path('M-13 9L0 4L13 9M-14 -10L-16 4M14 -10L16 4',null,ink,1.6);
   circle(0,3,2.4,'#ffce17',ink,.8);
@@ -134,12 +149,12 @@ function drawDiver(g,x,y){
   c.save();c.translate(head[0],head[1]);c.scale(head[2],head[2]);c.rotate(.22*bank);
   circle(0,2,14.4,ink);
   circle(0,-1,13.8,grad(-13,10,9,-14,'#668dbb','#e2f4ff','white'),ink,1.8);
-  path('M-3 -14L3 -14Q1 -3 3 10H-3Q-5 -2 -3 -14Z','#ff5422',null);
+  path('M-3 -14L3 -14Q1 -3 3 10H-3Q-5 -2 -3 -14Z',npc?paint[1]:'#ff5422',null);
   path('M-13 1Q-9 9 0 9T13 1L12 8Q6 16 -6 13L-12 9Z',dark,ink,1.1);
   path('M-8 9Q0 14 8 9',null,'#529cd1',1.5);
   circle(6,-8,2.35,'white');
   c.restore();c.restore();
-  if(ch>.15){
+  if(ch>.15&&!npc){
     c.save();c.globalAlpha=clamp((ch-.15)/.45);
     const sz=Math.max(9,u*.016);
     c.translate(x,y);

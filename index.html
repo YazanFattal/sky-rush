@@ -4,15 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0646aa">
-<meta name="description" content="Jump from 40,000 metres above the Azure Isles. Thread the rings, open your parachute and stick the landing.">
-<title>Sky Rush · Azure Isles</title>
+<meta name="description" content="Race three skydivers through the Azure Isles. Recharge Nitro, lock onto rings with Magnet and race to the landing pad.">
+<title>Sky Rush · Skydiving Race</title>
 <link rel="preload" href="jump.png" as="image">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="race.css?v=2">
 <link rel="icon" href="badge.svg">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V3M4 4L20 2V14L4 16" stroke-width="2"/><path d="M4 4L9.3 3.33V9.33L4 10ZM9.3 9.33L14.7 8.67V14.67L9.3 15.33ZM14.7 2.67L20 2V8L14.7 8.67Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-nitro" viewBox="0 0 24 24"><path d="M13.5 1L3 14H11L9.5 23 21 9H13Z" stroke-width="1.4" fill="currentColor"/></symbol>
+<symbol id="i-magnet" viewBox="0 0 24 24"><path d="M3 4H9V13A3 3 0 0 0 15 13V4H21V13A9 9 0 0 1 3 13Z"/><path d="M3 9H9M15 9H21"/></symbol>
 <symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 3H18V8C18 12 16 15 12 15S6 12 6 8ZM6 5H2V7Q2 12 8 12M18 5H22V7Q22 12 16 12M12 15V20M7 21H17M10 19H14"/></symbol>
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></symbol>
 <symbol id="i-small" viewBox="0 0 24 24"><path d="M9 4V9H4M15 4V9H20M15 20V15H20M9 20V15H4"/></symbol>
@@ -33,7 +37,7 @@
 <canvas id="sky" aria-label="Skydiving course over the Azure Isles"></canvas>
 <section id="home" aria-label="Main menu">
  <div class="art"></div><div class="shade"></div>
- <div class="best"><svg><use href="#i-cup"/></svg><div><span>Best score</span><strong id="best">0</strong></div></div>
+ <div class="best"><svg><use href="#i-cup"/></svg><div><span id="bestLabel">Best time</span><strong id="best">--:--.--</strong></div></div>
  <div class="menu">
   <h1 aria-label="Sky Rush">
   <svg class="logo" viewBox="0 0 560 335" role="img" aria-label="Sky Rush">
@@ -66,8 +70,9 @@
   </svg>
   </h1>
   <div class="actions">
-   <button id="jump" class="primary"><svg><use href="#i-play"/></svg>Jump</button>
-   <button id="help" class="soft"><svg><use href="#i-help"/></svg>How to play</button>
+   <button id="jump" class="primary"><svg><use href="#i-flag"/></svg>Race</button>
+   <div class="other"><button id="solo" class="soft"><svg><use href="#i-chute"/></svg>Solo</button>
+   <button id="help" class="soft"><svg><use href="#i-help"/></svg>How to play</button></div>
   </div>
  </div>
  <div class="place"><svg><use href="#i-pin"/></svg>Azure Isles<i></i><svg><use href="#i-alt"/></svg>40,000 m</div>
@@ -78,6 +83,21 @@
  <button class="round" id="pause" aria-label="Pause" title="Pause (Esc)" hidden><svg><use href="#i-pause"/></svg></button>
 </div>
 <section id="hud" hidden>
+ <div id="racing" hidden>
+  <div class="position"><div><svg><use href="#i-flag"/></svg><strong id="position">1st</strong><small>/ 4</small></div><b id="timer">00:00.00</b></div>
+  <div id="standings" aria-label="Race standings"></div>
+  <div id="countdown" hidden></div>
+  <div id="powers">
+   <button id="nitro" class="power" aria-label="Nitro" aria-keyshortcuts="Shift" title="Nitro · Shift · Fly faster for 2.4 seconds">
+    <svg><use href="#i-nitro"/></svg><span><b>Nitro</b><small id="nitroState">Ready</small></span><kbd>Shift</kbd>
+    <i><em id="nitroBar"></em></i>
+   </button>
+   <button id="magnet" class="power" aria-label="Magnet" aria-keyshortcuts="E" title="Magnet · E · Lock onto two rings">
+    <svg><use href="#i-magnet"/></svg><span><b>Magnet</b><small id="magState">Ready</small></span><kbd>E</kbd>
+    <i><em id="magBar"></em></i>
+   </button>
+  </div>
+ </div>
  <div class="scoreblock"><div><svg><use href="#i-ring"/></svg><span id="rings">0 / 20</span></div><b id="score">0</b> <span id="combo"></span></div>
  <div class="altitude"><div id="phase">Freefall</div><strong id="alt">40,000</strong> m<div class="track"><span></span></div></div>
  <div id="notice"></div>
@@ -90,10 +110,11 @@
  <div class="overline" id="overline"></div>
  <h2 id="heading"></h2>
  <div id="instructions" hidden>
-  <div><svg><use href="#i-help"/></svg><p><strong>Steer your dive</strong>Use WASD, the arrow keys or your mouse. On a touchscreen, drag anywhere to steer.</p></div>
-  <div><svg><use href="#i-ring"/></svg><p><strong>Fly through the gold rings</strong>Line up your backpack with the centre for extra points. Chain hits for up to 5× the score.</p></div>
-  <div><svg><use href="#i-chute"/></svg><p><strong>Open your parachute</strong>When prompted, tap Open chute or press Space for 500 points. A reserve opens if you miss it.</p></div>
-  <div><svg><use href="#i-target"/></svg><p><strong>Stick the landing</strong>Steer against the wind. Place the marker under your boots on the bullseye for up to 1,000 points.</p></div>
+  <div><svg><use href="#i-flag"/></svg><p><strong>Be first to land</strong>Race three rivals from 40,000 m. Steer with your mouse, WASD, arrow keys or a finger drag.</p></div>
+  <div><svg><use href="#i-nitro"/></svg><p><strong>Nitro · Shift</strong>Tap Nitro or press Shift for 2.4 seconds of extra speed. Fly through four gold rings to refill it.</p></div>
+  <div><svg><use href="#i-magnet"/></svg><p><strong>Magnet · E</strong>Tap Magnet or press E to steer automatically through two rings. It recharges in 12 seconds. Try it with Nitro.</p></div>
+  <div><svg><use href="#i-chute"/></svg><p><strong>Open your chute · Space</strong>Tap Open chute or press Space when prompted. Keep the marker on the target to land faster. The reserve chute is slower.</p></div>
+  <div><svg><use href="#i-ring"/></svg><p><strong>Solo challenge</strong>Go for a high score without rivals or powers. Centre passes, streaks and a bullseye earn extra points. Best score <b id="soloBest">0</b>.</p></div>
  </div>
  <div id="results" hidden></div>
  <button class="primary" id="action"></button>
@@ -102,8 +123,9 @@
  </section>
 </div>
 </main>
-<script src="diver.js"></script>
-<script src="sky.js"></script>
-<script src="game.js"></script>
+<script src="diver.js?v=2"></script>
+<script src="sky.js?v=2"></script>
+<script src="race.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
