@@ -106,7 +106,7 @@ function home(){
   const solo=run&&!run.race;
   setMode('home');run=null;game.dataset.race='no';
   $('bestLabel').textContent=solo?'Best score':'Best time';
-  $('best').textContent=solo?number(best):bestTime?clock(bestTime):'--:--.--';
+  $('best').textContent=solo?number(best):bestTime?clock(bestTime):'Unranked';
 }
 function pause(){if(mode==='play')setMode('paused')}
 function resume(){

@@ -202,7 +202,7 @@ function drawRivals(g){
     // Keep racing lines apart on small screens. Pilots ahead appear deeper in the dive.
     const fan=1-.18*depth;
     let fx=side*(.307+.113*wide)*fan+p.x*.18-.05*g.x;
-    let fy=(side?-.092:.284)-depth*.135+p.y*.23-.04*g.y;
+    let fy=(side?-.092:.25)-depth*.135+p.y*.23-.04*g.y;
     const approach=clamp((3600-p.alt)/3400)*clamp((4000-g.alt)/3550);
     fx=lerp(fx,side*.138+p.x*.24,approach);
     fy=lerp(fy,(side?-.05:.135)+p.y*.35,approach);
